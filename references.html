@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>References — How the Stokes Number Predicts Where Inhaled Aerosols Deposit</title>
+<meta name="description" content="Sources for the inhaled drug deposition project: Weibel airway model, ICRP Publication 66, Stokes drag, aerosol deposition mechanisms, inhaled drug delivery, and Random Forest machine learning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF6EF; --card:#FFFFFF; --ink:#1B2430; --muted:#5A6577;
+  --teal:#0F766E; --teal-dark:#0B3B39; --coral:#D95D39; --amber:#D97706; --blue:#2563EB;
+  --line:#E7DFD2; --soft:#EFF6F3; --code:#10201E;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.7;font-size:13.5px}
+h1,h2,h3{font-family:Fraunces,Georgia,"Times New Roman",serif;line-height:1.15;color:var(--teal-dark)}
+h2{font-size:26px;margin:0 0 14px} h3{font-size:19px;margin:22px 0 6px}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+header{background:radial-gradient(900px 400px at 20% 0%,#17615a,var(--teal-dark));color:#FFF7EA;padding:44px 20px 36px;text-align:center}
+header h1{color:#FFF7EA;font-size:clamp(28px,4.6vw,42px);max-width:920px;margin:0 auto 16px}
+header p{max-width:800px;margin:0 auto 24px;color:#D9EDE8;font-size:16px}
+.tag{display:inline-block;background:#F4C95D;color:#3A2A00;border-radius:999px;padding:4px 12px;font:600 13px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.btn{display:inline-block;padding:12px 22px;border-radius:999px;font-weight:800;text-decoration:none;margin:4px;background:#FFF7EA;color:var(--teal-dark)}
+.btn.primary{background:#F4C95D}
+nav{position:sticky;top:0;background:rgba(250,246,239,.95);border-bottom:1px solid var(--line);padding:10px;text-align:center;z-index:5}
+nav a{color:var(--teal-dark);font-weight:600;text-decoration:none;margin:0 10px;font-size:13.5px}
+main{max-width:1020px;margin:0 auto;padding:26px 20px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px;margin:22px 0;box-shadow:0 6px 22px rgba(27,36,48,.05);scroll-margin-top:72px}
+img.plot{max-width:100%;border-radius:12px;border:1px solid var(--line)}
+figure{margin:18px 0} figcaption,.muted{color:var(--muted);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:var(--soft);border-radius:14px;padding:18px}
+.card.coral{background:#FBEEE9}.card.amber{background:#FBF3E2}.card.blue{background:#EBF0FD}
+.stat{text-align:center}.stat b{font-family:Fraunces,Georgia,serif;font-size:26px;display:block;color:var(--teal)}
+.formula{background:var(--code);color:#D7EDE8;border-radius:10px;padding:11px 14px;text-align:center;font-size:14.5px;font-weight:400;overflow-x:auto;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:14px} th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#F3EEE3}
+svg.diagram{width:100%;height:auto;background:#FFFCF6;border:1px solid var(--line);border-radius:14px}
+.step{display:flex;gap:14px;margin:12px 0}.num{flex:0 0 34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;text-align:center;line-height:34px}
+footer{text-align:center;color:var(--muted);padding:30px 16px}
+</style>
+<style>
+.ref{margin:0 0 18px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.ref:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.ref p{margin:4px 0}
+.used{color:var(--muted);font-size:13px}
+.used strong{color:var(--teal-dark)}
+.doi{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-all}
+</style>
+<style>:root{--paper:#FAF6EF;--card:#FFFFFF;--ink:#1B2430;--muted:#5A6577;--teal:#1F6E7E;--teal-dark:#173F4A;--line:#E7DFD2;--soft:#F5EFE0;--code:#173F4A}header{background:radial-gradient(900px 400px at 20% 0%,#2A7A8B,#173F4A)}nav{background:rgba(250,246,239,.95)}</style></head>
+<body>
+<header>
+  <h1>References</h1>
+  <p>Every model, formula and number in this project comes from one of the sources below. Each entry says exactly what it was used for, so you can trace a claim back to its source.</p>
+</header>
+<nav><a href="index.html">Home</a><a href="theory.html">Theory</a><a href="application.html">Application</a><a href="references.html">References</a></nav>
+
+<main>
+
+<section id="airways">
+<h2>Airway anatomy and lung models</h2>
+
+<div class="ref">
+<p><strong>Weibel, E. R. (1963).</strong> <em>Morphometry of the Human Lung.</em> Berlin: Springer.</p>
+<p class="used"><strong>Used for:</strong> the symmetric airway tree &mdash; about 23 generations, tube count doubling each generation (2<sup>g</sup>), diameter shrinking as 2<sup>&minus;g/3</sup>, and the generation-by-generation diameters, areas, speeds and Reynolds numbers in the table on this project.</p>
+</div>
+
+<div class="ref">
+<p><strong>International Commission on Radiological Protection (1994).</strong> <em>Human Respiratory Tract Model for Radiological Protection.</em> ICRP Publication 66, Annals of the ICRP, 24(1&ndash;3).</p>
+<p class="used"><strong>Used for:</strong> the standard regional picture of deposition &mdash; upper airway, conducting airways and deep (alveolar) lung &mdash; and as the reference point the project&rsquo;s limitations are measured against. The project does <em>not</em> use the full ICRP model or its data; see &ldquo;Project data&rdquo; below.</p>
+</div>
+
+<div class="ref">
+<p><strong>Finlay, W. H. (2001).</strong> <em>The Mechanics of Inhaled Pharmaceutical Aerosols: An Introduction.</em> London: Academic Press.</p>
+<p class="used"><strong>Used for:</strong> pharmaceutical aerosol mechanics in the airways, impaction at bifurcations, and why deposition is concentrated at branch points and in the throat.</p>
+</div>
+</section>
+
+<section id="aerosol">
+<h2>Aerosol physics and deposition mechanisms</h2>
+
+<div class="ref">
+<p><strong>Stokes, G. G. (1851).</strong> On the effect of the internal friction of fluids on the motion of pendulums. <em>Transactions of the Cambridge Philosophical Society</em>, 9, 8&ndash;106.</p>
+<p class="used"><strong>Used for:</strong> Stokes&rsquo; law, F = 6&pi;&mu;rv &mdash; the exact creeping-flow drag result from which the relaxation time, stopping distance, settling speed and Stokes number on the Theory section are all derived.</p>
+</div>
+
+<div class="ref">
+<p><strong>Hinds, W. C. (1999).</strong> <em>Aerosol Technology: Properties, Behavior, and Measurement of Airborne Particles</em> (2nd ed.). New York: Wiley.</p>
+<p class="used"><strong>Used for:</strong> the working aerosol formulas used throughout the site and notebook: particle relaxation time, terminal settling speed, slip correction, diffusion coefficient, and the size ranges where impaction, sedimentation and diffusion each dominate.</p>
+</div>
+
+<div class="ref">
+<p><strong>Cheng, Y. S. (2014).</strong> Mechanisms of pharmaceutical aerosol deposition in the respiratory tract. <em>AAPS PharmSciTech</em>, 15(3), 630&ndash;640.</p>
+<p class="doi">doi: <a href="https://doi.org/10.1208/s12249-014-0092-0">10.1208/s12249-014-0092-0</a></p>
+<p class="used"><strong>Used for:</strong> the three deposition mechanisms as applied to pharmaceutical aerosols, and the factors that change them &mdash; particle size, breathing pattern and breath-holding.</p>
+</div>
+
+<div class="ref">
+<p><strong>Darquenne, C. (2012).</strong> Aerosol deposition in health and disease. <em>Journal of Aerosol Medicine and Pulmonary Drug Delivery</em>, 25(3), 140&ndash;147.</p>
+<p class="doi">doi: <a href="https://doi.org/10.1089/jamp.2011.0916">10.1089/jamp.2011.0916</a></p>
+<p class="used"><strong>Used for:</strong> deposition in the deep lung, sedimentation during the time air spends in the respiratory zone, and the deposition minimum for particles around 0.3&ndash;0.5 &micro;m that are mostly exhaled.</p>
+</div>
+
+<div class="ref">
+<p><strong>Einstein, A. (1905).</strong> &Uuml;ber die von der molekularkinetischen Theorie der W&auml;rme geforderte Bewegung von in ruhenden Fl&uuml;ssigkeiten suspendierten Teilchen. <em>Annalen der Physik</em>, 322(8), 549&ndash;560. [On the movement of small particles suspended in stationary liquids required by the molecular-kinetic theory of heat.]</p>
+<p class="used"><strong>Used for:</strong> Brownian diffusion &mdash; the random-walk result &lang;x<sup>2</sup>&rang; = 2D<sub>diff</sub>t behind the diffusion mechanism and the settle-vs-diffuse timescale table.</p>
+</div>
+</section>
+
+<section id="delivery">
+<h2>Inhaled drug delivery</h2>
+
+<div class="ref">
+<p><strong>Patton, J. S. &amp; Byron, P. R. (2007).</strong> Inhaling medicines: delivering drugs to the body through the lungs. <em>Nature Reviews Drug Discovery</em>, 6(1), 67&ndash;74.</p>
+<p class="doi">doi: <a href="https://doi.org/10.1038/nrd2153">10.1038/nrd2153</a></p>
+<p class="used"><strong>Used for:</strong> why inhalers are engineered for the few-micrometre size range, and why only the deep-lung fraction counts as the delivered target dose.</p>
+</div>
+
+<div class="ref">
+<p><strong>Labiris, N. R. &amp; Dolovich, M. B. (2003).</strong> Pulmonary drug delivery. Part I: Physiological factors affecting therapeutic effectiveness of aerosolized medications. <em>British Journal of Clinical Pharmacology</em>, 56(6), 588&ndash;599.</p>
+<p class="doi">doi: <a href="https://doi.org/10.1046/j.1365-2125.2003.01892.x">10.1046/j.1365-2125.2003.01892.x</a></p>
+<p class="used"><strong>Used for:</strong> the 2&ndash;5 &micro;m sweet spot, slow-and-steady inhaler technique, breath-holding, and mucociliary clearance of particles deposited in the conducting airways.</p>
+</div>
+</section>
+
+<section id="fluids">
+<h2>Fluid mechanics</h2>
+
+<div class="ref">
+<p><strong>White, F. M. (2011).</strong> <em>Fluid Mechanics</em> (7th ed.). New York: McGraw-Hill.</p>
+<p class="used"><strong>Used for:</strong> Reynolds number thresholds for laminar, transitional and turbulent pipe flow, the Hagen&ndash;Poiseuille parabolic profile, wall shear stress &tau;<sub>w</sub> = 8&mu;U/D, and the Blasius friction-factor relation used for the turbulent shear-stress cases.</p>
+</div>
+
+<div class="ref">
+<p><strong>Womersley, J. R. (1955).</strong> Method for the calculation of velocity, rate of flow and viscous drag in arteries when the pressure gradient is known. <em>The Journal of Physiology</em>, 127(3), 553&ndash;563.</p>
+<p class="used"><strong>Used for:</strong> the Womersley number &alpha; = R&radic;(&omega;&rho;/&mu;) and the argument that unsteady breathing is quasi-steady in the small airways but not in the trachea.</p>
+</div>
+</section>
+
+<section id="ml">
+<h2>Machine learning</h2>
+
+<div class="ref">
+<p><strong>Breiman, L. (2001).</strong> Random forests. <em>Machine Learning</em>, 45(1), 5&ndash;32.</p>
+<p class="doi">doi: <a href="https://doi.org/10.1023/A:1010933404324">10.1023/A:1010933404324</a></p>
+<p class="used"><strong>Used for:</strong> the Random Forest method itself &mdash; an average of many decision trees trained on random subsets of rows and features &mdash; and the idea of measuring feature importance by error reduction.</p>
+</div>
+
+<div class="ref">
+<p><strong>Pedregosa, F., et al. (2011).</strong> Scikit-learn: Machine learning in Python. <em>Journal of Machine Learning Research</em>, 12, 2825&ndash;2830.</p>
+<p class="used"><strong>Used for:</strong> the software used in the notebook &mdash; the Random Forest and linear regression models, and the MAE and R<sup>2</sup> scores reported in the Results section (Random Forest MAE 0.017, R<sup>2</sup> 0.971).</p>
+</div>
+</section>
+
+<section id="data">
+<h2>Project data &mdash; an honesty note</h2>
+<p>The dataset in this project (1,200 rows: particle diameter 0.1&ndash;20 &micro;m, flow rate 15&ndash;60 L/min, Stokes number, deep-lung deposition fraction) is <strong>synthetic teaching data</strong>, built from published-style deposition curves of the kind described in Hinds (1999), Cheng (2014) and Darquenne (2012) above. It is <strong>not</strong> patient data and it is <strong>not</strong> data from the full ICRP Publication 66 model. Every figure and result on this project reproduces from the notebook:</p>
+<p><a href="assets/inhaled_drug_deposition_starter.ipynb" download>Download the notebook</a> &bull; <a href="index.html">Back to this project</a></p>
+</section>
+
+</main>
+<footer>Intro fluid dynamics AI project &bull; Stokes drag &middot; impaction, sedimentation, diffusion &middot; Random Forest &bull; <a href="theory.html">Theory</a> &middot; <a href="application.html">Application</a> &middot; <a href="references.html">References</a></footer>
+</body>
+</html>

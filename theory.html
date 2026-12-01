@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How the Stokes Number Predicts Where Inhaled Aerosols Deposit</title>
+<meta name="description" content="Where inhaled drug particles deposit in the lungs: Stokes drag, impaction, sedimentation, diffusion, the Weibel airway model, and a Random Forest that rediscovers the physics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF6EF; --card:#FFFFFF; --ink:#1B2430; --muted:#5A6577;
+  --teal:#0F766E; --teal-dark:#0B3B39; --coral:#D95D39; --amber:#D97706; --blue:#2563EB;
+  --line:#E7DFD2; --soft:#EFF6F3; --code:#10201E;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.7;font-size:13.5px}
+h1,h2,h3{font-family:Fraunces,Georgia,"Times New Roman",serif;line-height:1.15;color:var(--teal-dark)}
+h2{font-size:26px;margin:0 0 14px} h3{font-size:19px;margin:22px 0 6px}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+header{background:radial-gradient(900px 400px at 20% 0%,#17615a,var(--teal-dark));color:#FFF7EA;padding:44px 20px 36px;text-align:center}
+header h1{color:#FFF7EA;font-size:clamp(28px,4.6vw,42px);max-width:920px;margin:0 auto 16px}
+header p{max-width:800px;margin:0 auto 24px;color:#D9EDE8;font-size:16px}
+.tag{display:inline-block;background:#F4C95D;color:#3A2A00;border-radius:999px;padding:4px 12px;font:600 13px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.btn{display:inline-block;padding:12px 22px;border-radius:999px;font-weight:800;text-decoration:none;margin:4px;background:#FFF7EA;color:var(--teal-dark)}
+.btn.primary{background:#F4C95D}
+nav{position:sticky;top:0;background:rgba(250,246,239,.95);border-bottom:1px solid var(--line);padding:10px;text-align:center;z-index:5}
+nav a{color:var(--teal-dark);font-weight:600;text-decoration:none;margin:0 10px;font-size:13.5px}
+main{max-width:1020px;margin:0 auto;padding:26px 20px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px;margin:22px 0;box-shadow:0 6px 22px rgba(27,36,48,.05);scroll-margin-top:72px}
+img.plot{max-width:100%;border-radius:12px;border:1px solid var(--line)}
+figure{margin:18px 0} figcaption,.muted{color:var(--muted);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:var(--soft);border-radius:14px;padding:18px}
+.card.coral{background:#FBEEE9}.card.amber{background:#FBF3E2}.card.blue{background:#EBF0FD}
+.stat{text-align:center}.stat b{font-family:Fraunces,Georgia,serif;font-size:26px;display:block;color:var(--teal)}
+.formula{background:var(--code);color:#D7EDE8;border-radius:10px;padding:11px 14px;text-align:center;font-size:14.5px;font-weight:400;overflow-x:auto;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:14px} th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#F3EEE3}
+svg.diagram{width:100%;height:auto;background:#FFFCF6;border:1px solid var(--line);border-radius:14px}
+.step{display:flex;gap:14px;margin:12px 0}.num{flex:0 0 34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;text-align:center;line-height:34px}
+footer{text-align:center;color:var(--muted);padding:30px 16px}
+</style>
+
+
+<style>
+.vmath{background:var(--code);color:#D7EDE8;border-radius:10px;padding:12px 16px;font-size:14px;margin:10px 0;overflow-x:auto}
+.vmath .ln{display:block;padding:2px 0;white-space:nowrap}
+.vmath .arr{color:#8FC1B5}
+.vmath .note{color:#9FB8B2;font-size:12.5px;white-space:normal}
+#demo{padding:20px 24px}
+#demo h3{margin:12px 0 4px}
+#demo .stat{padding:8px 6px}
+#demo .stat b{font-size:17px}
+#demo .grid{grid-template-columns:repeat(4,1fr);gap:10px}
+#demo svg#demoGraph{width:76%;display:block;margin:0 auto}
+@media(max-width:700px){#demo .grid{grid-template-columns:repeat(2,1fr)}#demo svg#demoGraph{width:100%}}
+</style>
+<style>:root{--paper:#FAF6EF;--card:#FFFFFF;--ink:#1B2430;--muted:#5A6577;--teal:#1F6E7E;--teal-dark:#173F4A;--line:#E7DFD2;--soft:#F5EFE0;--code:#173F4A}header{background:radial-gradient(900px 400px at 20% 0%,#2A7A8B,#173F4A)}nav{background:rgba(250,246,239,.95)}</style></head>
+<body>
+<header>
+  <h1>Theory</h1>
+  <p>The physics behind the prediction: Reynolds number generation by generation, the Stokes drag derivation with every step on its own line, and wall shear stress. Project: How the Stokes Number Predicts Where Inhaled Aerosols Deposit.</p>
+</header>
+<nav><a href="index.html">Home</a><a href="theory.html">Theory</a><a href="application.html">Application</a><a href="references.html">References</a></nav>
+
+<main>
+<section id="flow">
+<h2>The airflow: fast and messy at the top, slow and laminar deep down</h2>
+<p>At a resting-to-moderate breathing rate of <strong>30 litres per minute</strong>, the volume flow is 0.0005 cubic metres per second. Through the trachea (radius 9 mm, area 0.000254 m&sup2;) that gives a mean air speed of about <strong>2 metres per second</strong>.</p>
+<div class="formula">Reynolds number &nbsp; Re = &rho; U D / &mu; &nbsp;=&nbsp; (1.2 &times; 1.96 &times; 0.018) / 1.8&times;10<sup>&minus;5</sup> &nbsp;&asymp;&nbsp; 2,360</div>
+<p>In full words: air density &times; air speed &times; tube diameter, divided by air viscosity. A Reynolds number around <strong>2,360 in the trachea</strong> is right at the laminar-to-turbulent transition &mdash; and every bend and branch trips the flow further, which helps throw particles onto walls. At 15 L/min Re &asymp; 1,180 (mostly laminar); at 60 L/min Re &asymp; 4,720 (turbulent in the upper generations).</p>
+<p>Deep down the picture reverses: because the total cross-section grows by orders of magnitude, speed collapses, Reynolds number falls far below 1 in the smallest bronchioles, and flow is smooth, slow, and reversible-looking. <strong>That contrast &mdash; violent at the top, calm at the bottom &mdash; is the whole reason different deposition mechanisms dominate in different regions.</strong></p>
+
+<h3>Reynolds number, generation by generation</h3>
+<p>Re is a <em>ratio of forces</em>: inertial forces (which keep fluid moving in straight, chaotic lines, scaling as &rho;U&sup2;) divided by viscous forces (which smooth and organise the flow, scaling as &mu;U/D). That is why Re = &rho;UD/&mu; has no units &mdash; check: (kg/m&sup3;)(m/s)(m) &divide; (kg/m&middot;s) cancels completely. <strong>Re below ~2,300</strong> in a straight pipe: laminar, layered, predictable. <strong>~2,300&ndash;4,000:</strong> transitional, bursts of turbulence. <strong>Above ~4,000:</strong> turbulent. Airways are not straight pipes &mdash; bends, ridges (carina) and branches trip turbulence earlier &mdash; so treat those thresholds as guides, not laws.</p>
+<p>Using the symmetric Weibel model &mdash; diameter at generation g is 18 mm &times; 2<sup>&minus;g/3</sup>, tube count is 2<sup>g</sup>, all tubes in a generation share the flow equally &mdash; at 30 L/min:</p>
+<table>
+<tr><th>Generation</th><th>Diameter</th><th>Tubes</th><th>Total area</th><th>Mean speed</th><th>Re</th><th>Regime</th></tr>
+<tr><td>0 (trachea)</td><td>18.0 mm</td><td>1</td><td>2.5 cm&sup2;</td><td>1.96 m/s</td><td><strong>2,358</strong></td><td>transitional</td></tr>
+<tr><td>2</td><td>11.3 mm</td><td>4</td><td>4.0 cm&sup2;</td><td>1.24 m/s</td><td>936</td><td>laminar*</td></tr>
+<tr><td>4</td><td>7.1 mm</td><td>16</td><td>6.4 cm&sup2;</td><td>0.78 m/s</td><td>371</td><td>laminar</td></tr>
+<tr><td>8</td><td>2.8 mm</td><td>256</td><td>16.2 cm&sup2;</td><td>0.31 m/s</td><td>59</td><td>laminar</td></tr>
+<tr><td>12</td><td>1.1 mm</td><td>4,096</td><td>40.7 cm&sup2;</td><td>0.12 m/s</td><td>9.2</td><td>laminar</td></tr>
+<tr><td>16</td><td>0.45 mm</td><td>65,536</td><td>103 cm&sup2;</td><td>0.049 m/s</td><td>1.5</td><td>creeping</td></tr>
+<tr><td>20</td><td>0.18 mm</td><td>1,048,576</td><td>259 cm&sup2;</td><td>0.019 m/s</td><td>0.2</td><td>creeping</td></tr>
+</table>
+<p class="muted">*Laminar by Re, but in the first few generations secondary swirling flows from the previous bifurcation persist, so deposition is higher than a straight-pipe laminar model predicts. Two patterns to be able to say out loud: total area grows ~40&times; from trachea to generation 16, so speed falls ~40&times;; and Re falls by more than 1,000&times;, because Re carries <em>both</em> the falling speed <em>and</em> the falling diameter.</p>
+<h3>Breathing is unsteady: the Womersley number</h3>
+<p>Re alone assumes steady flow. Breathing reverses about every 2 seconds (roughly 15 breaths per minute at rest). The <strong>Womersley number</strong> &alpha; = R&radic;(&omega;&rho;/&mu;) compares unsteady inertia to viscous forces, where R is tube radius and &omega; is angular frequency of breathing (2&pi; &times; 0.25 Hz &asymp; 1.57 rad/s). In the trachea &alpha; &asymp; <strong>2.9</strong> &mdash; intermediate: the velocity profile is neither the steady parabola nor flat plug flow, and it lags the pressure. In small bronchioles &alpha; falls far below 1, so flow there is <em>quasi-steady</em>: at every instant it looks like steady flow at that moment's flow rate. That justifies using one average flow rate in the model for the deep lung, and is the honest caveat for the upper airway.</p>
+<h3>The particle's own Reynolds number</h3>
+<p>Do not confuse the two Reynolds numbers &mdash; this is a classic examiner trap. <strong>Airway Re</strong> (above) describes the air in the tube. <strong>Particle Re<sub>p</sub></strong> = &rho;<sub>air</sub> &times; relative speed &times; particle diameter / &mu; describes air flowing around the particle, and Stokes' law needs Re<sub>p</sub> &lt; ~1. Check: a 5 &micro;m particle settling at 0.76 mm/s has Re<sub>p</sub> &asymp; 0.00025 &mdash; Stokes is excellent. Even in the worst instant, a 5 &micro;m particle momentarily slipping at the full 2 m/s air speed has Re<sub>p</sub> &asymp; 0.67 &mdash; still under 1. A 20 &micro;m particle at full slip would reach Re<sub>p</sub> &asymp; 2.7, so Stokes drag <em>under</em>-predicts drag slightly for the largest particles at the fastest instant &mdash; say that before they ask.</p>
+</section>
+
+<section id="theory">
+<h2>Theory, step by step: from Stokes drag to the Stokes number</h2>
+
+<div class="step"><div class="num">1</div><div><strong>Stokes&rsquo; law for drag on a tiny sphere.</strong> When a particle is so small that the flow around it is laminar (particle Reynolds number below about 1), George Stokes solved the creeping-flow equations and found the drag force is simply proportional to size and speed &mdash; not to speed squared:
+<div class="formula">Drag force &nbsp; F = 6 &pi; &mu; r v</div>
+&mu; is air viscosity, r is particle radius, v is the particle&rsquo;s speed relative to the air. No empirical constant &mdash; this is an exact solution of the simplified Navier&ndash;Stokes equations, which is why it makes such a good presentation piece at intro level.</div></div>
+
+<div class="step"><div class="num">2</div><div><strong>How fast a particle responds: the relaxation time.</strong> Newton&rsquo;s second law for the particle (mass &times; acceleration = &minus; drag) gives exponential slow-down with a characteristic time:
+<div class="formula">Relaxation time &nbsp; &tau; = &rho;<sub>p</sub> d&sup2; / (18 &mu;)</div>
+&rho;<sub>p</sub> is particle density (about 1,000 kg/m&sup3;, like water), d is particle diameter. <strong>Note the d&sup2; again</strong> &mdash; it comes from mass growing as d&sup3; while Stokes drag grows only as d. A 5 &micro;m particle has &tau; &asymp; 77 microseconds; a 20 &micro;m particle, 1.23 milliseconds &mdash; 16&times; longer, from only 4&times; the size.</div></div>
+
+<div class="step"><div class="num">3</div><div><strong>Stopping distance.</strong> A particle flung at speed U coasts about one relaxation time before the air stops it:
+<div class="formula">Stopping distance &nbsp; s = &tau; &times; U</div>
+At U = 2 m/s: a 5 &micro;m particle coasts ~0.15 mm; a 20 &micro;m particle coasts ~2.5 mm &mdash; comparable to the width of the airway itself. If your stopping distance is comparable to the tube, you hit the wall. That sentence <em>is</em> impaction.</div></div>
+
+<div class="step"><div class="num">4</div><div><strong>The Stokes number compares the two lengths (or the two times).</strong>
+<div class="formula">Stk = s / D = &tau; U / D = &rho;<sub>p</sub> d&sup2; U / (18 &mu; D)</div>
+D is the airway diameter. <strong>Stk &gt;&gt; 1:</strong> the particle cannot follow the air around a bend &rarr; it impacts. <strong>Stk &lt;&lt; 1:</strong> it follows the streamlines &rarr; it survives deeper. Checked values in the trachea at 30 L/min: 1 &micro;m &rarr; 0.0003, 3 &micro;m &rarr; 0.0031, 5 &micro;m &rarr; 0.0086, 10 &micro;m &rarr; 0.034, 20 &micro;m &rarr; 0.137. The absolute values look small because the trachea is wide &mdash; but at a tight bend or a narrow bronchiole the local D is far smaller and Stk is far larger, which is why impaction happens mainly at bifurcations and in the throat.</div></div>
+
+<h3>The maths behind the words</h3>
+<p><strong>(a) Solving the particle equation of motion.</strong> With only Stokes drag acting, Newton's second law for a particle of mass m moving at speed v through still air is a first-order differential equation:</p>
+<div class="vmath"><span class="ln">m &middot; dv/dt = &minus;6&pi;&mu;r&middot;v <span class="note">&mdash; Newton&rsquo;s second law, drag only</span></span><span class="ln arr">&darr; divide both sides by m&middot;v</span><span class="ln">dv/v = &minus;(6&pi;&mu;r / m) dt</span><span class="ln arr">&darr; integrate</span><span class="ln">v(t) = v<sub>0</sub> &middot; e<sup>&minus;t/&tau;</sup></span><span class="ln arr">&darr; with &tau; = m / (6&pi;&mu;r)</span><span class="ln">&tau; = &rho;<sub>p</sub>d&sup2; / (18&mu;)</span></div>
+<p>The last step uses m = &rho;<sub>p</sub> &middot; (&pi;/6)d&sup3; and r = d/2 - substitute them in and the &pi; and one power of d cancel, leaving &tau; proportional to d&sup2;. That cancellation <em>is</em> the origin of the d&sup2; in the Stokes number; it is not an empirical fit.</p>
+<p><strong>(b) Stopping distance, by integration.</strong> Distance travelled while drag stops the particle:</p>
+<div class="vmath"><span class="ln">s = &int;<sub>0</sub><sup>&infin;</sup> v(t) dt <span class="note">&mdash; distance is the integral of speed</span></span><span class="ln arr">&darr; substitute v(t) = v<sub>0</sub>e<sup>&minus;t/&tau;</sup></span><span class="ln">s = v<sub>0</sub>&tau; &middot; [ &minus;e<sup>&minus;t/&tau;</sup> ]<sub>0</sub><sup>&infin;</sup></span><span class="ln arr">&darr; evaluate between the limits</span><span class="ln">s = v<sub>0</sub>&tau;</span></div>
+<p>Check with numbers: v<sub>0</sub> = 2 m/s and &tau; = 77 microseconds for 5 &micro;m gives s = 0.15 mm. For 20 &micro;m, &tau; = 1.23 milliseconds gives s = 2.5 mm.</p>
+<p><strong>(c) Settling speed, by force balance.</strong> At terminal speed the forces sum to zero: weight &minus; buoyancy = drag.</p>
+<div class="vmath"><span class="ln">weight &minus; buoyancy = drag <span class="note">&mdash; forces balance at terminal speed</span></span><span class="ln">(&pi;/6)d&sup3;(&rho;<sub>p</sub> &minus; &rho;<sub>air</sub>)g = 3&pi;&mu;d&middot;v<sub>s</sub></span><span class="ln arr">&darr; solve for v<sub>s</sub></span><span class="ln">v<sub>s</sub> = (&rho;<sub>p</sub> &minus; &rho;<sub>air</sub>)d&sup2;g / (18&mu;)</span><span class="ln arr">&darr; &rho;<sub>air</sub> is negligible next to &rho;<sub>p</sub></span><span class="ln">v<sub>s</sub> &asymp; &rho;<sub>p</sub>d&sup2;g / (18&mu;)</span></div>
+<p>Air density (1.2 kg/m&sup3;) is negligible next to particle density (about 1,000 kg/m&sup3;), which is why the simpler right-hand form is used. Note v<sub>s</sub> = &tau;g - settling speed is just relaxation time times gravity, a useful cross-check: 77 microseconds &times; 9.81 m/s&sup2; = 0.76 mm/s.</p>
+<p><strong>(d) The creeping-flow equations Stokes actually solved.</strong> At particle Reynolds number far below 1, the inertia terms of Navier-Stokes are negligible, leaving a <em>linear</em> system - which is why an exact solution exists at all:</p>
+<div class="vmath"><span class="ln">0 = &minus;&nabla;p + &mu;&nabla;&sup2;u <span class="note">&mdash; Navier&ndash;Stokes with the inertia terms dropped</span></span><span class="ln">&nabla;&middot;u = 0 <span class="note">&mdash; continuity (incompressible)</span></span><span class="ln arr">&darr; solve with no-slip on the sphere, uniform flow far away</span><span class="ln">F = 6&pi;&mu;rv</span></div>
+<p><strong>(e) Which mechanism wins? Compare timescales.</strong> An alveolus is about 0.25 mm across and air spends only a few seconds in the respiratory zone per breath. Time to settle across it is L/v<sub>s</sub>; time to diffuse across it is L&sup2;/(2D<sub>diff</sub>), from the random-walk result &lang;x&sup2;&rang; = 2D<sub>diff</sub>t:</p>
+<table>
+<tr><th>Diameter</th><th>Settling speed</th><th>Time to settle 0.25 mm</th><th>Time to diffuse 0.25 mm</th><th>Winner</th></tr>
+<tr><td>0.1 &micro;m</td><td>0.0003 mm/s</td><td>826 s</td><td>43 s</td><td>diffusion</td></tr>
+<tr><td>0.5 &micro;m</td><td>0.0076 mm/s</td><td>33 s</td><td>464 s</td><td><strong>neither - too slow, mostly exhaled</strong></td></tr>
+<tr><td>1 &micro;m</td><td>0.030 mm/s</td><td>8.3 s</td><td>1,063 s</td><td>sedimentation, slowly</td></tr>
+<tr><td>5 &micro;m</td><td>0.76 mm/s</td><td>0.33 s</td><td>5,998 s</td><td>sedimentation, within one breath</td></tr>
+</table>
+<p>That table is the quantitative version of the whole project: at 5 &micro;m settling finishes in a third of a second; at 0.5 &micro;m <em>both</em> mechanisms need far longer than a breath gives them - hence the deposition minimum and the exhaled fraction - and at 0.1 &micro;m diffusion takes over again.</p>
+</section>
+
+<section id="shear">
+<h2>Wall shear stress: the force the air exerts on the airway wall</h2>
+<p><strong>Shear stress</strong> is force per unit area acting <em>parallel</em> to a surface, in pascals (newtons per square metre). Air moving through a tube drags on the wall because of the <strong>no-slip condition</strong>: the layer of air touching the wall is stationary, the centre moves fastest, and viscosity transmits that velocity difference as a tangential force. For steady laminar flow in a round tube the velocity profile is a parabola &mdash; u(r) = 2U(1 &minus; r&sup2;/R&sup2;), twice the mean at the centre, zero at the wall &mdash; which is the Hagen&ndash;Poiseuille result.</p>
+<div class="formula">Wall shear stress (laminar tube) &nbsp; &tau;<sub>w</sub> = &mu; &times; (velocity gradient at the wall) = 8 &mu; U / D = 32 &mu; Q / (&pi; D&sup3;)</div>
+<p>Every term in full words: viscosity &times; mean air speed &times; 8, divided by tube diameter &mdash; or equivalently 32 &times; viscosity &times; volume flow rate, divided by pi &times; (diameter)&sup3;. The <strong>D&sup3;</strong> is the headline: halve a tube and, at the same flow through that tube, wall shear rises eightfold.</p>
+<h3>Worked numbers</h3>
+<table>
+<tr><th>Case</th><th>Formula used</th><th>&tau;<sub>w</sub></th></tr>
+<tr><td>Trachea, 15 L/min (U = 0.98 m/s)</td><td>8&mu;U/D (laminar estimate)</td><td>0.008 Pa</td></tr>
+<tr><td>Trachea, 30 L/min (U = 1.96 m/s)</td><td>8&mu;U/D</td><td><strong>0.016 Pa</strong></td></tr>
+<tr><td>Trachea, 60 L/min (U = 3.93 m/s, Re = 4,716)</td><td>turbulent: &tau;<sub>w</sub> = f<sub>D</sub>&rho;U&sup2;/8, Blasius f<sub>D</sub> = 0.316 Re<sup>&minus;1/4</sup> = 0.038</td><td><strong>0.088 Pa</strong></td></tr>
+<tr><td>Trachea, 120 L/min, hard exercise (Re = 9,431)</td><td>turbulent, f<sub>D</sub> = 0.032</td><td>0.30 Pa</td></tr>
+</table>
+<p>Read the jump: doubling flow from 30 to 60 L/min multiplies shear by about <strong>5.5&times;</strong>, not 2&times; &mdash; because the flow also crosses into turbulence, where shear scales roughly with U&sup2; instead of U. That regime change is a genuinely examinable point, and it is driven by the Reynolds numbers in the previous section.</p>
+<h3>A surprising model result &mdash; and its limits</h3>
+<p>Apply 8&mu;U/D generation by generation in the idealised symmetric Weibel model and &tau;<sub>w</sub> comes out <strong>the same, ~0.016 Pa, at every generation</strong> at 30 L/min. Why: in that model U/D happens to stay constant, because total area and diameter shrink in compensating proportions. Do <em>not</em> present that as a fact about real lungs &mdash; present it as a property of the symmetric model. Real airways are asymmetric, lengths do not scale as neatly, the first generations are transitional/turbulent (higher shear), and bifurcations create local hot spots of shear on the carina (the ridge where a tube splits) and low-shear recirculation zones just downstream &mdash; and those low-shear pockets are exactly where particles preferentially deposit.</p>
+<h3>Why shear stress matters for this project</h3>
+<ul>
+<li><strong>Where deposition counts, in this model:</strong> a particle only counts as delivered if it reaches the deep zone (generations 17&ndash;23); deposition further up is treated as loss. That is a modelling definition, stated once here &mdash; the rest of this site treats deposition as a transport problem: forces, timescales and flow regimes.</li>
+<li><li><strong>Scale check:</strong> airway wall shear (~0.01&ndash;0.1 Pa at normal breathing) is small in absolute terms because air&rsquo;s viscosity (1.8&times;10<sup>&minus;5</sup> Pa&middot;s) is very low &mdash; at the same speed and diameter, shear scales directly with viscosity, so a liquid flow would drag on its walls far harder.</li>
+<li><strong>Re-entrainment:</strong> at very high flow rates (hundreds of L/min), shear rises by orders of magnitude (&tau; ~ U&sup2;) and can strip already-deposited material back into the airstream &mdash; a reminder that deposition is a balance between drag holding a particle on the wall and drag pulling it off.</li>
+</ul>
+</section>
+</main>
+<footer>Intro fluid dynamics AI project &bull; Stokes drag &middot; impaction, sedimentation, diffusion &middot; Random Forest &bull; <a href="theory.html">Theory</a> &middot; <a href="application.html">Application</a> &middot; <a href="references.html">References</a></footer>
+</body>
+</html>

@@ -1,4 +1,6 @@
-# Inhaled Drug Deposition in the Lungs — with Machine Learning
+# How the Stokes Number Predicts Where Inhaled Aerosols Deposit
+
+Pages: `index.html` (home) · `theory.html` · `application.html` · `references.html`
 
 Intro fluid dynamics AI project. Particle size decides whether an inhaled medicine reaches the deep lung or gets stuck in the throat — this project predicts regional deposition using the Stokes number and a Random Forest model.
 
