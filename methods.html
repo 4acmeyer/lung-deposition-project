@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Methods — How the Stokes Number Predicts Where Inhaled Aerosols Deposit</title>
+<meta name="description" content="Where inhaled drug particles deposit in the lungs: Stokes drag, impaction, sedimentation, diffusion, the Weibel airway model, and a Random Forest that rediscovers the physics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF6EF; --card:#FFFFFF; --ink:#1B2430; --muted:#5A6577;
+  --teal:#0F766E; --teal-dark:#0B3B39; --coral:#D95D39; --amber:#D97706; --blue:#2563EB;
+  --line:#E7DFD2; --soft:#EFF6F3; --code:#10201E;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.7;font-size:13.5px}
+h1,h2,h3{font-family:Fraunces,Georgia,"Times New Roman",serif;line-height:1.15;color:var(--teal-dark)}
+h2{font-size:26px;margin:0 0 14px} h3{font-size:19px;margin:22px 0 6px}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+header{background:radial-gradient(900px 400px at 20% 0%,#17615a,var(--teal-dark));color:#FFF7EA;padding:44px 20px 36px;text-align:center}
+header h1{color:#FFF7EA;font-size:clamp(28px,4.6vw,42px);max-width:920px;margin:0 auto 16px}
+header p{max-width:800px;margin:0 auto 24px;color:#D9EDE8;font-size:16px}
+.tag{display:inline-block;background:#F4C95D;color:#3A2A00;border-radius:999px;padding:4px 12px;font:600 13px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.btn{display:inline-block;padding:12px 22px;border-radius:999px;font-weight:800;text-decoration:none;margin:4px;background:#FFF7EA;color:var(--teal-dark)}
+.btn.primary{background:#F4C95D}
+nav{position:sticky;top:0;background:rgba(250,246,239,.95);border-bottom:1px solid var(--line);padding:10px;text-align:center;z-index:5}
+nav a{color:var(--teal-dark);font-weight:600;text-decoration:none;margin:0 10px;font-size:13.5px}
+main{max-width:1020px;margin:0 auto;padding:26px 20px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px;margin:22px 0;box-shadow:0 6px 22px rgba(27,36,48,.05);scroll-margin-top:72px}
+img.plot{max-width:100%;border-radius:12px;border:1px solid var(--line)}
+figure{margin:18px 0} figcaption,.muted{color:var(--muted);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:var(--soft);border-radius:14px;padding:18px}
+.card.coral{background:#FBEEE9}.card.amber{background:#FBF3E2}.card.blue{background:#EBF0FD}
+.stat{text-align:center}.stat b{font-family:Fraunces,Georgia,serif;font-size:26px;display:block;color:var(--teal)}
+.formula{background:var(--code);color:#D7EDE8;border-radius:10px;padding:11px 14px;text-align:center;font-size:14.5px;font-weight:400;overflow-x:auto;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:14px} th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#F3EEE3}
+svg.diagram{width:100%;height:auto;background:#FFFCF6;border:1px solid var(--line);border-radius:14px}
+.step{display:flex;gap:14px;margin:12px 0}.num{flex:0 0 34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;text-align:center;line-height:34px}
+footer{text-align:center;color:var(--muted);padding:30px 16px}
+</style>
+
+
+<style>
+.vmath{background:var(--code);color:#D7EDE8;border-radius:10px;padding:12px 16px;font-size:14px;margin:10px 0;overflow-x:auto}
+.vmath .ln{display:block;padding:2px 0;white-space:nowrap}
+.vmath .arr{color:#8FC1B5}
+.vmath .note{color:#9FB8B2;font-size:12.5px;white-space:normal}
+#demo{padding:20px 24px}
+#demo h3{margin:12px 0 4px}
+#demo .stat{padding:8px 6px}
+#demo .stat b{font-size:17px}
+#demo .grid{grid-template-columns:repeat(4,1fr);gap:10px}
+#demo svg#demoGraph{width:76%;display:block;margin:0 auto}
+@media(max-width:700px){#demo .grid{grid-template-columns:repeat(2,1fr)}#demo svg#demoGraph{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div style="font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#9CC0C9;margin-bottom:8px">Methods</div>
+  <h1>How the Stokes Number Predicts Where Inhaled Aerosols Deposit</h1>
+  <p>How this project was developed and refined — an account to be written by the author.</p>
+</header>
+<nav><a href="index.html">Background</a><a href="theory.html">Theory</a><a href="application.html">Application</a><a href="methods.html">Methods</a><a href="references.html">References</a></nav>
+
+<main>
+<section id="methods">
+<h2>Methods &mdash; how this project was developed and refined</h2>
+<p style="color:var(--muted)"><em>This page is intentionally left blank for now. It is reserved for the author’s own account of how this project was developed and refined &mdash; the choices made, the problems found, and how the data, the model and this website changed along the way.</em></p>
+</section>
+</main>
+<footer>Intro fluid dynamics AI project &bull; Stokes drag &middot; impaction, sedimentation, diffusion &middot; Random Forest &bull; <a href="theory.html">Theory</a> &middot; <a href="application.html">Application</a> &middot; <a href="references.html">References</a></footer>
+</body>
+</html>
