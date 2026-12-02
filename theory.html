@@ -57,14 +57,14 @@ footer{text-align:center;color:var(--muted);padding:30px 16px}
 #demo svg#demoGraph{width:76%;display:block;margin:0 auto}
 @media(max-width:700px){#demo .grid{grid-template-columns:repeat(2,1fr)}#demo svg#demoGraph{width:100%}}
 </style>
-<style>:root{--paper:#FAF6EF;--card:#FFFFFF;--ink:#1B2430;--muted:#5A6577;--teal:#1F6E7E;--teal-dark:#173F4A;--line:#E7DFD2;--soft:#F5EFE0;--code:#173F4A}header{background:radial-gradient(900px 400px at 20% 0%,#2A7A8B,#173F4A)}nav{background:rgba(250,246,239,.95)}</style></head>
+<style>:root{--paper:#FAF6EF;--card:#FFFFFF;--ink:#1B2430;--muted:#5A6577;--teal:#1F6E7E;--teal-dark:#173F4A;--line:#E7DFD2;--soft:#F5EFE0;--code:#173F4A}header{background:radial-gradient(900px 400px at 20% 0%,#2A7A8B,#173F4A)}nav{background:rgba(250,246,239,.95)}nav a.active{background:linear-gradient(135deg,#2A7A8B,#173F4A);color:#FFF7EA;padding:4px 12px;border-radius:999px}</style></head>
 <body>
 <header>
   <div style="font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#9CC0C9;margin-bottom:8px">Theory</div>
   <h1>How the Stokes Number Predicts Where Inhaled Aerosols Deposit</h1>
   <p>The physics behind the prediction: Reynolds number generation by generation, the Stokes drag derivation with every step on its own line, and wall shear stress.</p>
 </header>
-<nav><a href="index.html">Background</a><a href="theory.html">Theory</a><a href="application.html">Application</a><a href="methods.html">Methods</a><a href="references.html">References</a></nav>
+<nav><a href="index.html">Background</a><a class="active" href="theory.html">Theory</a><a href="application.html">Application</a><a href="methods.html">Methods</a><a href="references.html">References</a></nav>
 
 <main>
 <section id="flow">
@@ -87,9 +87,9 @@ footer{text-align:center;color:var(--muted);padding:30px 16px}
 <tr><td>16</td><td>0.45 mm</td><td>65,536</td><td>103 cm&sup2;</td><td>0.049 m/s</td><td>1.5</td><td>creeping</td></tr>
 <tr><td>20</td><td>0.18 mm</td><td>1,048,576</td><td>259 cm&sup2;</td><td>0.019 m/s</td><td>0.2</td><td>creeping</td></tr>
 </table>
-<p class="muted">*Laminar by Re, but in the first few generations secondary swirling flows from the previous bifurcation persist, so deposition is higher than a straight-pipe laminar model predicts. Two patterns to be able to say out loud: total area grows ~40&times; from trachea to generation 16, so speed falls ~40&times;; and Re falls by more than 1,000&times;, because Re carries <em>both</em> the falling speed <em>and</em> the falling diameter.</p>
+<p class="muted">*Laminar by Re, but in the first few generations secondary swirling flows from the previous bifurcation persist, so deposition is higher than a straight-pipe laminar model predicts. Two patterns stand out: total area grows ~40&times; from trachea to generation 16, so speed falls ~40&times;; and Re falls by more than 1,000&times;, because Re carries <em>both</em> the falling speed <em>and</em> the falling diameter.</p>
 <h3>Breathing is unsteady: the Womersley number</h3>
-<p>Re alone assumes steady flow. Breathing reverses about every 2 seconds (roughly 15 breaths per minute at rest). The <strong>Womersley number</strong> &alpha; = R&radic;(&omega;&rho;/&mu;) compares unsteady inertia to viscous forces, where R is tube radius and &omega; is angular frequency of breathing (2&pi; &times; 0.25 Hz &asymp; 1.57 rad/s). In the trachea &alpha; &asymp; <strong>2.9</strong> &mdash; intermediate: the velocity profile is neither the steady parabola nor flat plug flow, and it lags the pressure. In small bronchioles &alpha; falls far below 1, so flow there is <em>quasi-steady</em>: at every instant it looks like steady flow at that moment's flow rate. That justifies using one average flow rate in the model for the deep lung, and is the honest caveat for the upper airway. Using a single mean flow rate is itself a simplification: instantaneous flow rises and falls through each breath, so the instantaneous Reynolds and Stokes numbers vary through the breath too. The familiar pipe-flow transition thresholds are also only guides in a pulsatile, branching, deformable airway &mdash; a low Reynolds number does not rule out secondary motion carried over from the previous bifurcation.</p>
+<p>Re alone assumes steady flow. Breathing reverses about every 2 seconds (roughly 15 breaths per minute at rest). The <strong>Womersley number</strong> &alpha; = R&radic;(&omega;&rho;/&mu;) compares unsteady inertia to viscous forces, where R is tube radius and &omega; is angular frequency of breathing (2&pi; &times; 0.25 Hz &asymp; 1.57 rad/s). In the trachea &alpha; &asymp; <strong>2.9</strong> &mdash; intermediate: the velocity profile is neither the steady parabola nor flat plug flow, and it lags the pressure. In small bronchioles &alpha; falls far below 1, so flow there is <em>quasi-steady</em>: at every instant it looks like steady flow at that moment's flow rate. That justifies using one average flow rate in the model for the deep lung, and is the relevant caveat for the upper airway. Using a single mean flow rate is itself a simplification: instantaneous flow rises and falls through each breath, so the instantaneous Reynolds and Stokes numbers vary through the breath too. The familiar pipe-flow transition thresholds are also only guides in a pulsatile, branching, deformable airway &mdash; a low Reynolds number does not rule out secondary motion carried over from the previous bifurcation.</p>
 <h3>The particle's own Reynolds number</h3>
 <p>Do not confuse the two Reynolds numbers. <strong>Airway Re</strong> (above) describes the air in the tube. <strong>Particle Re<sub>p</sub></strong> = &rho;<sub>air</sub> &times; relative speed &times; particle diameter / &mu; describes air flowing around the particle, and Stokes' law needs Re<sub>p</sub> &lt; ~1. Check: a 5 &micro;m particle settling at 0.76 mm/s has Re<sub>p</sub> &asymp; 0.00025 &mdash; Stokes is excellent. Even in the worst instant, a 5 &micro;m particle momentarily slipping at the full 2 m/s air speed has Re<sub>p</sub> &asymp; 0.67 &mdash; still under 1. A 20 &micro;m particle at full slip would reach Re<sub>p</sub> &asymp; 2.7, so Stokes drag <em>under</em>-predicts drag slightly for the largest particles at the fastest instant.</p>
 </section>
@@ -99,7 +99,7 @@ footer{text-align:center;color:var(--muted);padding:30px 16px}
 
 <div class="step"><div class="num">1</div><div><strong>Stokes&rsquo; law for drag on a tiny sphere.</strong> When a particle is so small that the flow around it is laminar (particle Reynolds number below about 1), George Stokes solved the creeping-flow equations and found the drag force is simply proportional to size and speed &mdash; not to speed squared:
 <div class="formula">Drag force &nbsp; F = 6 &pi; &mu; r v</div>
-&mu; is air viscosity, r is particle radius, v is the particle&rsquo;s speed relative to the air. No empirical constant &mdash; this is an exact solution of the simplified Navier&ndash;Stokes equations, which is why it makes such a good presentation piece at intro level.</div></div>
+&mu; is air viscosity, r is particle radius, v is the particle&rsquo;s speed relative to the air. No empirical constant &mdash; this is an exact solution of the simplified Navier&ndash;Stokes equations, which is why the derivation that follows can be built on it.</div></div>
 
 <div class="step"><div class="num">2</div><div><strong>How fast a particle responds: the relaxation time.</strong> Newton&rsquo;s second law for the particle (mass &times; acceleration = &minus; drag) gives exponential slow-down with a characteristic time:
 <div class="formula">Relaxation time &nbsp; &tau; = &rho;<sub>p</sub> d&sup2; / (18 &mu;)</div>
@@ -107,7 +107,7 @@ footer{text-align:center;color:var(--muted);padding:30px 16px}
 
 <div class="step"><div class="num">3</div><div><strong>Stopping distance.</strong> A particle flung at speed U coasts about one relaxation time before the air stops it:
 <div class="formula">Stopping distance &nbsp; s = &tau; &times; U</div>
-At U = 2 m/s: a 5 &micro;m particle coasts ~0.15 mm; a 20 &micro;m particle coasts ~2.5 mm &mdash; comparable to the width of the airway itself. If your stopping distance is comparable to the tube, you hit the wall. That sentence <em>is</em> impaction.</div></div>
+At U = 2 m/s: a 5 &micro;m particle coasts ~0.15 mm; a 20 &micro;m particle coasts ~2.5 mm &mdash; comparable to the width of the airway itself. A particle whose stopping distance is comparable to the tube width hits the wall. That comparison <em>is</em> impaction.</div></div>
 
 <div class="step"><div class="num">4</div><div><strong>The Stokes number compares the two lengths (or the two times).</strong>
 <div class="formula">Stk = s / D = &tau; U / D = &rho;<sub>p</sub> d&sup2; U / (18 &mu; D)</div>
@@ -129,11 +129,11 @@ D is the airway diameter. <strong>Stk &gt;&gt; 1:</strong> the particle cannot f
 <table>
 <tr><th>Diameter</th><th>Settling speed</th><th>Time to settle 0.25 mm</th><th>Time to diffuse 0.25 mm</th><th>Winner</th></tr>
 <tr><td>0.1 &micro;m</td><td>0.00088 mm/s</td><td>285 s</td><td>43 s</td><td>diffusion</td></tr>
-<tr><td>0.5 &micro;m</td><td>0.010 mm/s</td><td>25 s</td><td>464 s</td><td><strong>neither - too slow, mostly exhaled</strong></td></tr>
+<tr><td>0.5 &micro;m</td><td>0.010 mm/s</td><td>25 s</td><td>464 s</td><td><strong>neither &mdash; too slow, mostly exhaled</strong></td></tr>
 <tr><td>1 &micro;m</td><td>0.035 mm/s</td><td>7.1 s</td><td>1,063 s</td><td>sedimentation, slowly</td></tr>
 <tr><td>5 &micro;m</td><td>0.76 mm/s</td><td>0.33 s</td><td>5,998 s</td><td>sedimentation, within one breath</td></tr>
 </table>
-<p>That table is the quantitative version of the whole project: at 5 &micro;m settling finishes in a third of a second; at 0.5 &micro;m <em>both</em> mechanisms need far longer than a breath gives them - hence the deposition minimum and the exhaled fraction - and at 0.1 &micro;m diffusion takes over again.</p>
+<p>That table is the quantitative version of the whole project: at 5 &micro;m settling finishes in a third of a second; at 0.5 &micro;m <em>both</em> mechanisms need far longer than a breath gives them &mdash; hence the deposition minimum and the exhaled fraction &mdash; and at 0.1 &micro;m diffusion takes over again.</p>
 </section>
 
 <section id="shear">
@@ -151,11 +151,11 @@ D is the airway diameter. <strong>Stk &gt;&gt; 1:</strong> the particle cannot f
 </table>
 <p>Read the jump: doubling flow from 30 to 60 L/min multiplies shear by about <strong>5.5&times;</strong>, not 2&times; &mdash; because the flow also crosses into turbulence, where shear scales roughly with U&sup2; instead of U. That regime change matters, and it is driven by the Reynolds numbers in the previous section.</p>
 <h3>A surprising model result &mdash; and its limits</h3>
-<p>Apply 8&mu;U/D generation by generation in the idealised symmetric Weibel model and &tau;<sub>w</sub> comes out <strong>the same, ~0.016 Pa, at every generation</strong> at 30 L/min. Why: in that model U/D happens to stay constant, because total area and diameter shrink in compensating proportions. Do <em>not</em> present that as a fact about real lungs &mdash; present it as a property of the symmetric model. Real airways are asymmetric, lengths do not scale as neatly, the first generations are transitional/turbulent (higher shear), and bifurcations create local hot spots of shear on the carina (the ridge where a tube splits) and low-shear recirculation zones just downstream &mdash; and those low-shear pockets are exactly where particles preferentially deposit.</p>
+<p>Apply 8&mu;U/D generation by generation in the idealised symmetric Weibel model and &tau;<sub>w</sub> comes out <strong>the same, ~0.016 Pa, at every generation</strong> at 30 L/min. Why: in that model U/D happens to stay constant, because total area and diameter shrink in compensating proportions. That result should not be read as a fact about real lungs &mdash; it is a property of the symmetric model. Real airways are asymmetric, lengths do not scale as neatly, the first generations are transitional/turbulent (higher shear), and bifurcations create local hot spots of shear on the carina (the ridge where a tube splits) and low-shear recirculation zones just downstream &mdash; and those low-shear pockets are exactly where particles preferentially deposit.</p>
 <h3>Why shear stress matters for this project</h3>
 <ul>
 <li><strong>Where deposition counts, in this model:</strong> a particle only counts as delivered if it reaches the deep zone (generations 17&ndash;23); deposition further up is treated as loss. That is a modelling definition, stated once here &mdash; the rest of this site treats deposition as a transport problem: forces, timescales and flow regimes.</li>
-<li><li><strong>Scale check:</strong> airway wall shear (~0.01&ndash;0.1 Pa at normal breathing) is small in absolute terms because air&rsquo;s viscosity (1.8&times;10<sup>&minus;5</sup> Pa&middot;s) is very low &mdash; at the same speed and diameter, shear scales directly with viscosity, so a liquid flow would drag on its walls far harder.</li>
+<li><strong>Scale check:</strong> airway wall shear (~0.01&ndash;0.1 Pa at normal breathing) is small in absolute terms because air&rsquo;s viscosity (1.8&times;10<sup>&minus;5</sup> Pa&middot;s) is very low &mdash; at the same speed and diameter, shear scales directly with viscosity, so a liquid flow would drag on its walls far harder.</li>
 <li><strong>Re-entrainment:</strong> at very high flow rates (hundreds of L/min), shear rises by orders of magnitude (&tau; ~ U&sup2;) and is sometimes invoked to explain re-entrainment of already-deposited material. Read that link cautiously: it is not calculated in this project, particle&ndash;wall adhesion and surface properties matter alongside shear, and the shear values here are textbook pipe-flow estimates, not local airway-wall measurements.</li>
 </ul>
 </section>

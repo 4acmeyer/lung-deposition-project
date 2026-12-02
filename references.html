@@ -50,14 +50,14 @@ footer{text-align:center;color:var(--muted);padding:30px 16px}
 .used strong{color:var(--teal-dark)}
 .doi{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-all}
 </style>
-<style>:root{--paper:#FAF6EF;--card:#FFFFFF;--ink:#1B2430;--muted:#5A6577;--teal:#1F6E7E;--teal-dark:#173F4A;--line:#E7DFD2;--soft:#F5EFE0;--code:#173F4A}header{background:radial-gradient(900px 400px at 20% 0%,#2A7A8B,#173F4A)}nav{background:rgba(250,246,239,.95)}</style></head>
+<style>:root{--paper:#FAF6EF;--card:#FFFFFF;--ink:#1B2430;--muted:#5A6577;--teal:#1F6E7E;--teal-dark:#173F4A;--line:#E7DFD2;--soft:#F5EFE0;--code:#173F4A}header{background:radial-gradient(900px 400px at 20% 0%,#2A7A8B,#173F4A)}nav{background:rgba(250,246,239,.95)}nav a.active{background:linear-gradient(135deg,#2A7A8B,#173F4A);color:#FFF7EA;padding:4px 12px;border-radius:999px}</style></head>
 <body>
 <header>
   <div style="font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#9CC0C9;margin-bottom:8px">References</div>
   <h1>How the Stokes Number Predicts Where Inhaled Aerosols Deposit</h1>
   <p>Every model, formula and number in this project comes from one of the sources below. Each entry says exactly what it was used for, so you can trace a claim back to its source.</p>
 </header>
-<nav><a href="index.html">Background</a><a href="theory.html">Theory</a><a href="application.html">Application</a><a href="methods.html">Methods</a><a href="references.html">References</a></nav>
+<nav><a href="index.html">Background</a><a href="theory.html">Theory</a><a href="application.html">Application</a><a href="methods.html">Methods</a><a class="active" href="references.html">References</a></nav>
 
 <main>
 
@@ -66,7 +66,7 @@ footer{text-align:center;color:var(--muted);padding:30px 16px}
 
 <div class="ref">
 <p><strong>Weibel, E. R. (1963).</strong> <em>Morphometry of the Human Lung.</em> Berlin: Springer.</p>
-<p class="used"><strong>Used for:</strong> the symmetric airway tree &mdash; about 23 generations, tube count doubling each generation (2<sup>g</sup>), diameter shrinking as 2<sup>&minus;g/3</sup>, and the generation-by-generation diameters, areas, speeds and Reynolds numbers in the table on this project.</p>
+<p class="used"><strong>Used for:</strong> the symmetric airway tree &mdash; about 23 generations, tube count doubling each generation (2<sup>g</sup>), diameter shrinking as 2<sup>&minus;g/3</sup>, and the generation-by-generation diameters, areas, speeds and Reynolds numbers tabulated on the Theory page.</p>
 </div>
 
 <div class="ref">
@@ -162,6 +162,7 @@ footer{text-align:center;color:var(--muted);padding:30px 16px}
 <p><a href="inhaled_drug_deposition_starter.ipynb" download>Download the notebook</a> &bull; <a href="index.html">Back to this project</a></p>
 </section>
 
+<p class="muted" style="margin-top:36px;text-align:center">This website was developed by Ashley Meyer for CHE 3025: Fluid Mechanics at University of Cincinnati.</p>
 </main>
 <footer>Intro fluid dynamics AI project &bull; Stokes drag &middot; impaction, sedimentation, diffusion &middot; Random Forest &bull; <a href="theory.html">Theory</a> &middot; <a href="application.html">Application</a> &middot; <a href="references.html">References</a></footer>
 </body>
