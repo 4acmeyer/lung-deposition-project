@@ -55,6 +55,8 @@ footer{text-align:center;color:var(--muted);padding:30px 16px}
 #demo .stat b{font-size:17px}
 #demo .grid{grid-template-columns:repeat(4,1fr);gap:10px}
 #demo svg#demoGraph{width:76%;display:block;margin:0 auto}
+.presetbtn{font:600 12.5px Inter,system-ui,sans-serif;padding:6px 12px;margin:2px;border-radius:999px;border:1.5px solid var(--teal);background:transparent;color:var(--teal-dark);cursor:pointer}
+.presetbtn:hover{background:var(--teal);color:#fff}
 @media(max-width:700px){#demo .grid{grid-template-columns:repeat(2,1fr)}#demo svg#demoGraph{width:100%}}
 </style>
 <style>:root{--paper:#FAF6EF;--card:#FFFFFF;--ink:#1B2430;--muted:#5A6577;--teal:#1F6E7E;--teal-dark:#173F4A;--line:#E7DFD2;--soft:#F5EFE0;--code:#173F4A}header{background:radial-gradient(900px 400px at 20% 0%,#2A7A8B,#173F4A)}nav{background:rgba(250,246,239,.95)}</style></head>
@@ -62,16 +64,16 @@ footer{text-align:center;color:var(--muted);padding:30px 16px}
 <header>
   <div style="font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#9CC0C9;margin-bottom:8px">Application</div>
   <h1>How the Stokes Number Predicts Where Inhaled Aerosols Deposit</h1>
-  <p>The theory applied: a Random Forest trained on deposition data, an interactive demo you can drive yourself, the results, and the limitations stated up front.</p>
+  <p>The theory applied: a Random Forest trained on deposition data, an interactive demo you can drive yourself, the results, and the model&rsquo;s limitations.</p>
 </header>
 <nav><a href="index.html">Background</a><a href="theory.html">Theory</a><a href="application.html">Application</a><a href="methods.html">Methods</a><a href="references.html">References</a></nav>
 
 <main>
 <section id="ml">
 <h2>The machine learning &mdash; and why a Random Forest</h2>
-<p>The dataset has 1,200 rows built from published-style deposition curves (features: particle diameter 0.1&ndash;20 &micro;m, flow rate 15&ndash;60 L/min, and the Stokes number computed from them; target: deep-lung deposition fraction). A <strong>Random Forest</strong> is an average of 300 decision trees, each trained on a random subset of rows and features. A single tree just asks a chain of yes/no questions &mdash; <em>is diameter above 5 &micro;m? is Stokes number above 0.01?</em> &mdash; and averages the training outcomes in each final box.</p>
-<p>Three reasons it fits this problem, and this is worth saying in class: <strong>(1)</strong> the true relationship is a peaked curve, not a straight line, and trees fit curves by construction; <strong>(2)</strong> it trains in seconds on a laptop CPU, no GPU, no PDE solver; <strong>(3)</strong> it reports <em>feature importance</em> &mdash; how much each input reduced its error &mdash; which lets us test whether it learned the physics or just memorised numbers.</p>
-<p><strong>Training protocol, stated plainly:</strong> the 1,200 rows were split randomly into 80% training (960 rows) and 20% testing (240 rows), with random seed 42 so the split is reproducible; no cross-validation was used to tune the forest. Because training and test rows are drawn from the same synthetic curves, the test score measures how well the model interpolates <em>within</em> those curves &mdash; not how well it would generalise to real lungs. A stronger test would hold out an entire flow rate (train on 15, 30 and 45 L/min, test on 60) or a whole size range; that is the obvious next experiment.</p>
+<p>The dataset has 1,200 rows built from published-style deposition curves (features: particle diameter 0.1&ndash;20 &micro;m, flow rate 15&ndash;60 L/min, and the Stokes number computed from them; target: deep-lung deposition fraction). A <strong>Random Forest</strong> is an average of 300 decision trees, each trained on a random subset of rows and features. A single tree just asks a chain of yes/no questions &mdash; <em>is diameter above 5 &micro;m? is Stokes number above 0.01?</em> &mdash; and averages the training outcomes in each final box.</p><p>The forest is a <strong>single-output regressor</strong>: it predicts the deep-lung (alveolar) fraction only. The other three regional fractions come from the teaching curves, not from separate models. One feature deserves a note: the Stokes number is a deterministic function of the other two inputs (it scales as diameter squared times flow rate), so the three features are not independent. It is included anyway because a decision tree splits one feature at a time, in axis-aligned steps; without an engineered interaction feature it needs many splits to trace the diagonal diameter-squared-times-flow contours that organise deposition. Supplying the Stokes number directly is what lets the forest reach R&sup2; = 0.971 with shallow trees.</p>
+<p>Three reasons it fits this problem: <strong>(1)</strong> the true relationship is a peaked curve, not a straight line, and trees fit curves by construction; <strong>(2)</strong> it trains in seconds on a laptop CPU, no GPU, no PDE solver; <strong>(3)</strong> it reports <em>feature importance</em> &mdash; how much each input reduced its error &mdash; which lets us test whether it learned the physics or just memorised numbers.</p>
+<p><strong>Training and validation protocol:</strong> the 1,200 rows were split randomly into 80% training (960 rows) and 20% testing (240 rows), with random seed 42 so the split is reproducible; no cross-validation was used to tune the forest. Because training and test rows are drawn from the same synthetic curves, the test score measures how well the model interpolates <em>within</em> those curves &mdash; not how well it would generalise to real lungs. A stronger test would hold out an entire flow rate (train on 15, 30 and 45 L/min, test on 60) or a whole size range; that is the obvious next experiment.</p>
 </section>
 
 <section id="demo">
@@ -89,24 +91,19 @@ footer{text-align:center;color:var(--muted);padding:30px 16px}
 <label><strong>Particle diameter: <span id="dVal">5.0</span> &micro;m</strong></label>
 <input type="range" id="dSlider" min="0.1" max="20" step="0.1" value="5" style="width:100%">
 <label><strong>Breathing flow rate: <span id="qVal">30</span> L/min</strong></label>
-<input type="range" id="qSlider" min="15" max="60" step="1" value="30" style="width:100%">
+<input type="range" id="qSlider" min="15" max="60" step="1" value="30" style="width:100%"> <div style="margin:12px 0 2px"><span class="muted" style="font-size:12.5px">Try a scenario:</span> <button type="button" class="presetbtn" onclick="preset(3.5,30)">Inhaler sweet spot</button> <button type="button" class="presetbtn" onclick="preset(3.5,60)">Fast inhalation</button> <button type="button" class="presetbtn" onclick="preset(15,30)">Coarse aerosol / pollen</button> <button type="button" class="presetbtn" onclick="preset(0.4,15)">Exhalation minimum</button> <button type="button" class="presetbtn" onclick="preset(0.1,15)">Ultrafine diffusion</button></div>
 
 
 <div class="grid" style="margin-top:10px">
   <div class="card stat"><b id="stkOut">&ndash;</b>Stokes number (trachea)</div>
   <div class="card stat"><b id="vsOut">&ndash;</b>settling speed</div>
   <div class="card stat"><b id="reOut">&ndash;</b>trachea Reynolds number</div>
-  <div class="card stat"><b id="tauOut">&ndash;</b>trachea wall shear stress</div>
+  <div class="card stat"><b id="tauOut">&ndash;</b>trachea wall shear stress <span id="tauRegime"></span></div>
 </div>
 
 
 
-<div class="mono" style="font-size:13px;margin:6px 0 14px">
-  <span style="color:#D95D39">&#9632; Upper airway</span>&nbsp;
-  <span style="color:#D97706">&#9632; Conducting airways</span>&nbsp;
-  <span style="color:#0F766E">&#9632; Deep lung</span>&nbsp;
-  <span style="color:#94A3B8">&#9632; Exhaled</span>
-</div>
+
 <h3>Where 100 inhaled particles of this size end up (teaching curves)</h3>
 <div>Upper airway <div style="background:#eee;border-radius:8px"><div id="barU" style="height:12px;border-radius:8px;background:#D95D39;width:10%"></div></div><span id="pctU" class="mono"></span></div>
 <div>Conducting airways <div style="background:#eee;border-radius:8px"><div id="barC" style="height:12px;border-radius:8px;background:#D97706;width:10%"></div></div><span id="pctC" class="mono"></span></div>
@@ -166,6 +163,7 @@ function upd(){
   document.getElementById('vsOut').textContent=vs.toFixed(2)+' mm/s';
   document.getElementById('reOut').textContent=Math.round(Re).toLocaleString();
   document.getElementById('tauOut').textContent=tau.toFixed(3)+' Pa';
+  document.getElementById('tauRegime').textContent=(Re<4000?'(laminar)':'(turbulent)');
   const [u,c,a,e]=deposition(d,Q);
   // Largest-remainder rounding so the four displayed % always sum to 100
   // (plain Math.round gave 34+12+29+26 = 101 at 5 um / 30 L/min).
@@ -183,6 +181,7 @@ function upd(){
     d>=0.5 ? 'Verdict: the awkward middle \u2014 too light to settle fast, too big for strong diffusion. Much is exhaled.' :
              'Verdict: ultrafine \u2014 diffusion takes over and deposition rises again, mostly before the deep lung.';
 }
+function preset(d,Q){document.getElementById('dSlider').value=d;document.getElementById('qSlider').value=Q;upd();}
 document.getElementById('dSlider').addEventListener('input',upd);
 document.getElementById('qSlider').addEventListener('input',upd);
 upd();
@@ -190,7 +189,7 @@ upd();
 <h3>How to read this demo &mdash; and what to try</h3>
 <p>The graph plots the fraction of inhaled particles depositing in each region against particle size (logarithmic axis), at the flow rate you set. The vertical line marks the diameter you have chosen; the dots on it are read off the curves and are exactly the numbers that fill the breakdown bars below &mdash; so the graph, the bars and the verdict always agree. The four stat boxes are not read off the curves at all: they are computed directly from the formulas on the Theory page &mdash; the Stokes number for impaction tendency, the settling speed for sedimentation, the trachea Reynolds number for the flow regime, and the wall shear stress.</p>
 <p>Three things worth trying. <strong>(1)</strong> Slide the diameter from 1 to 20 &micro;m and watch the upper-airway curve take over &mdash; that takeover is impaction growing with d&sup2;. <strong>(2)</strong> Set 3 &micro;m and raise the flow from 15 to 60 L/min: the deep-lung share falls, because faster air impacts more particles upstream and leaves less time to settle. <strong>(3)</strong> Go below 0.5 &micro;m: the exhaled share grows &mdash; the deposition minimum &mdash; until, near 0.1 &micro;m, diffusion starts lifting deposition again.</p>
-<p>One honest distinction: this demo runs the <em>teaching curves</em> that generated the training data, not the Random Forest itself. The demo is the physics, drawn live; the forest’s own version of the same curves is the sweep chart in Results below &mdash; comparing the two is a quick check that the model learned the physics rather than the noise.</p>
+<p><strong>Analytical curves vs. the Random Forest:</strong> this demo runs the <em>teaching curves</em> that generated the training data, not the Random Forest itself. The demo is the physics, drawn live; the forest’s own version of the same curves is the sweep chart in Results below &mdash; comparing the two is a quick check that the model learned the physics rather than the noise.</p>
 </section>
 
 <section id="results">
@@ -208,7 +207,7 @@ upd();
 </section>
 
 <section id="limits">
-<h2>Limitations &mdash; stated up front</h2>
+<h2>Model scope and limitations</h2>
 <ul>
 <li><strong>Synthetic teaching data</strong> from qualitative published correlations &mdash; not patient data, not the full ICRP lung model.</li>
 <li>Real airways are asymmetric, change with disease, and warm humid air makes particles <em>grow</em> by absorbing water (hygroscopic growth).</li>
@@ -217,6 +216,7 @@ upd();
  <li><strong>What the model does not show:</strong> the Random Forest approximates the synthetic relationships used to generate its training data. Agreement with those curves is not independent validation against experimental lung deposition data.</li></ul>
 <p><a href="inhaled_drug_deposition_starter.ipynb" download><strong>Download the notebook</strong></a> &mdash; every number, table, and figure on this page reproduces from it.</p>
 </section>
+<p style="text-align:right;margin:30px 0 6px"><a class="btn" href="methods.html">Next: Methods &rarr;</a></p>
 </main>
 <footer>Intro fluid dynamics AI project &bull; Stokes drag &middot; impaction, sedimentation, diffusion &middot; Random Forest &bull; <a href="theory.html">Theory</a> &middot; <a href="application.html">Application</a> &middot; <a href="references.html">References</a></footer>
 </body>
