@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Methods — How the Stokes Number Predicts Where Inhaled Aerosols Deposit</title>
+<meta name="description" content="Where inhaled drug particles deposit in the lungs: Stokes drag, impaction, sedimentation, diffusion, the Weibel airway model, and a Random Forest that approximates the synthetic curves it was trained on.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF6EF; --card:#FFFFFF; --ink:#1B2430; --muted:#5A6577;
+  --teal:#0F766E; --teal-dark:#0B3B39; --coral:#D95D39; --amber:#D97706; --blue:#2563EB;
+  --line:#E7DFD2; --soft:#EFF6F3; --code:#10201E;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.7;font-size:13.5px}
+h1,h2,h3{font-family:Fraunces,Georgia,"Times New Roman",serif;line-height:1.15;color:var(--teal-dark)}
+h2{font-size:26px;margin:0 0 14px} h3{font-size:19px;margin:22px 0 6px}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+header{background:radial-gradient(900px 400px at 20% 0%,#17615a,var(--teal-dark));color:#FFF7EA;padding:44px 20px 36px;text-align:center}
+header h1{color:#FFF7EA;font-size:clamp(28px,4.6vw,42px);max-width:920px;margin:0 auto 16px}
+header p{max-width:800px;margin:0 auto 24px;color:#D9EDE8;font-size:16px}
+.tag{display:inline-block;background:#F4C95D;color:#3A2A00;border-radius:999px;padding:4px 12px;font:600 13px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.btn{display:inline-block;padding:12px 22px;border-radius:999px;font-weight:800;text-decoration:none;margin:4px;background:#FFF7EA;color:var(--teal-dark)}
+.btn.primary{background:#F4C95D}
+nav{position:sticky;top:0;background:rgba(250,246,239,.95);border-bottom:1px solid var(--line);padding:10px;text-align:center;z-index:5}
+nav a{color:var(--teal-dark);font-weight:600;text-decoration:none;margin:0 10px;font-size:13.5px}
+main{max-width:1020px;margin:0 auto;padding:26px 20px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px;margin:22px 0;box-shadow:0 6px 22px rgba(27,36,48,.05);scroll-margin-top:72px}
+img.plot{max-width:100%;border-radius:12px;border:1px solid var(--line)}
+figure{margin:18px 0} figcaption,.muted{color:var(--muted);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:var(--soft);border-radius:14px;padding:18px}
+.card.coral{background:#FBEEE9}.card.amber{background:#FBF3E2}.card.blue{background:#EBF0FD}
+.stat{text-align:center}.stat b{font-family:Fraunces,Georgia,serif;font-size:26px;display:block;color:var(--teal)}
+.formula{background:var(--code);color:#D7EDE8;border-radius:10px;padding:11px 14px;text-align:center;font-size:14.5px;font-weight:400;overflow-x:auto;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:14px} th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#F3EEE3}
+svg.diagram{width:100%;height:auto;background:#FFFCF6;border:1px solid var(--line);border-radius:14px}
+.step{display:flex;gap:14px;margin:12px 0}.num{flex:0 0 34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;text-align:center;line-height:34px}
+footer{text-align:center;color:var(--muted);padding:30px 16px}
+</style>
+
+
+<style>
+.vmath{background:var(--code);color:#D7EDE8;border-radius:10px;padding:12px 16px;font-size:14px;margin:10px 0;overflow-x:auto}
+.vmath .ln{display:block;padding:2px 0;white-space:nowrap}
+.vmath .arr{color:#8FC1B5}
+.vmath .note{color:#9FB8B2;font-size:12.5px;white-space:normal}
+#demo{padding:20px 24px}
+#demo h3{margin:12px 0 4px}
+#demo .stat{padding:8px 6px}
+#demo .stat b{font-size:17px}
+#demo .grid{grid-template-columns:repeat(4,1fr);gap:10px}
+#demo svg#demoGraph{width:76%;display:block;margin:0 auto}
+@media(max-width:700px){#demo .grid{grid-template-columns:repeat(2,1fr)}#demo svg#demoGraph{width:100%}}
+</style>
+<style>:root{--paper:#FAF6EF;--card:#FFFFFF;--ink:#1B2430;--muted:#5A6577;--teal:#1F6E7E;--teal-dark:#173F4A;--line:#E7DFD2;--soft:#F5EFE0;--code:#173F4A}header{background:radial-gradient(900px 400px at 20% 0%,#2A7A8B,#173F4A)}nav{background:rgba(250,246,239,.95)}nav a.active{background:linear-gradient(135deg,#2A7A8B,#173F4A);color:#FFF7EA;padding:4px 12px;border-radius:999px}</style>
+</head>
+<body>
+<header>
+  <div style="font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#9CC0C9;margin-bottom:8px">Q&amp;A</div>
+  <h1>How the Stokes Number Predicts Where Inhaled Aerosols Deposit</h1>
+  <p>Short answers to the technical questions this project most often raises &mdash; the data, the model, and the physics behind both.</p>
+</header>
+<nav><a href="index.html">Background</a><a href="theory.html">Theory</a><a href="application.html">Application</a><a href="methods.html">Methods</a><a href="references.html">References</a><a class="active" href="qa.html">Q&amp;A</a></nav>
+
+<main>
+<section id="qa">
+<h2>Questions and answers</h2>
+<p>Each answer below is two or three sentences, in the form it would be given out loud. The numbers are the project's checked values, and every answer traces back to a page of this site or a source on the References page.</p>
+<h3>Is the data real?</h3>
+<p>No. Synthetic teaching data, generated from published-style curves with stated formulas and parameters; the notebook regenerates it exactly. It is not patient data and not ICRP model output.</p>
+<h3>Why not a neural network?</h3>
+<p>Twelve hundred rows and three features do not need one. A forest trains in seconds on a laptop CPU, needs no tuning to speak of, and reports feature importance, which the project uses as a physics check. A neural network would add opacity and tuning burden for no expected gain at this scale.</p>
+<h3>Why does flow rate matter so little in the importance scores?</h3>
+<p>Because deposition is organised by diameter squared: doubling size quadruples the Stokes number and the settling speed, while doubling flow only doubles them once &mdash; and flow's effect is partly absorbed by the Stokes feature, which is computed from it.</p>
+<h3>Your tracheal Stokes number is 0.0084, far below 1 &mdash; why does anything impact?</h3>
+<p>That is the tracheal value, a scaling index. Locally, at the throat and bifurcations where the diameter is far smaller, the Stokes number reaches 0.1&ndash;1, and that is where impaction happens. The tracheal value tracks the local one because speed and diameter shrink together in the Weibel tree.</p>
+<h3>Wall shear the same at every generation can't be real.</h3>
+<p>It is not a fact about real lungs; it is a property of the symmetric model, where speed over diameter is constant by construction. Real airways are asymmetric, the upper generations are transitional or turbulent, and bifurcations create shear hot spots and low-shear pockets &mdash; where particles preferentially deposit.</p>
+<h3>Have you validated against real lung data?</h3>
+<p>No. R&sup2; of 0.971 measures interpolation within the synthetic curves. The honest next tests are holding out an entire flow rate or size range, a polynomial-regression comparison, and a physics-based baseline &mdash; all recorded as future work.</p>
+<h3>Isn't diameter plus Stokes double-counting?</h3>
+<p>Partly, and the site says so: the features are correlated, so importance is predictive usefulness, not physical share. The Stokes feature is kept because axis-aligned tree splits cannot trace diameter-squared-times-flow contours efficiently without it.</p>
+<h3>Why is there a deposition minimum at 0.3&ndash;0.5 &micro;m?</h3>
+<p>A crossover of timescales. At 0.5 &micro;m, settling across an alveolus takes about 25 seconds and diffusion about 464 seconds &mdash; both far longer than a breath &mdash; so most such particles are exhaled. Smaller, diffusion takes over (43 seconds at 0.1 &micro;m); larger, settling does (a third of a second at 5 &micro;m).</p>
+<h3>Breathing is unsteady &mdash; doesn't a steady flow rate break the model?</h3>
+<p>It limits the upper airway, where the Womersley number is about 2.9. Deep down it falls far below 1, the flow is quasi-steady, and a mean flow rate is a reasonable model. Time-dependent breathing is future work.</p>
+<h3>Does the 2&ndash;5 &micro;m window hold for denser particles, or particles that absorb water?</h3>
+<p>Only in aerodynamic diameter: a denser particle behaves like a larger unit-density one, so the physical size for the window shrinks. And hygroscopic growth in warm humid air moves particles up the size scale after inhalation. The window assumes spherical particles near 1,000 kg/m&sup3; and shifts with density, breathing pattern and geometry.</p>
+<h3>What is the single strongest improvement with another week?</h3>
+<p>Run the hold-out-a-flow-rate experiment: train on 15, 30 and 45 L/min, test on 60. It is the only proposed test that checks extrapolation rather than interpolation &mdash; the one result in the project that could genuinely surprise.</p>
+<h3>Why should anyone trust a website built with an AI assistant?</h3>
+<p>Because nothing in it has to be taken on trust. The data generator is printed as code with its parameters, the references were verified entry by entry against publisher records, two independent external critiques are documented with their responses, and every reported number reproduces from the downloadable notebook.</p>
+<h3>Is Brownian diffusion the same as stochastic motion?</h3>
+<p>Essentially, in this context, yes &mdash; the same phenomenon at two levels. Stochastic motion is the general term for motion driven by randomness; Brownian motion is the specific case here, a particle knocked around by random collisions with air molecules. Diffusion is what that random walk looks like for a population: on average, the square of the distance travelled grows linearly with time &mdash; mean-square displacement equals twice the diffusion coefficient times time, Einstein's 1905 result, and the formula behind the diffusion column in the timescale table. One precision if pushed: not all stochastic motion is Brownian &mdash; turbulence is stochastic too. Brownian specifically means the thermal, molecule-collision kind, which is why it strengthens as particles get smaller while every other mechanism fades.</p>
+<p style="display:flex;justify-content:space-between;margin:30px 0 6px"><a class="btn" href="references.html">&larr; Back: References</a><span></span></p>
+</section>
+</main>
+<footer>Intro fluid dynamics AI project &bull; Stokes drag &middot; impaction, sedimentation, diffusion &middot; Random Forest &bull; <a href="theory.html">Theory</a> &middot; <a href="application.html">Application</a> &middot; <a href="references.html">References</a></footer>
+</body>
+</html>
